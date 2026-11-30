@@ -1,13 +1,41 @@
-import streamlit as st
-from llm_agent import ConversationAgent
 import base64
+from pathlib import Path
+
+import streamlit as st
+
+from llm_agent import ConversationAgent
+from voice_orb import VoiceOrb, VoiceResponse
+
+
+STYLES_PATH = Path(__file__).parent / "static" / "styles.css"
+IMAGE_FILE_TYPES = ["jpg", "jpeg", "png"]
+EMPTY_TRANSCRIPTION_MESSAGE = "Je n'ai rien entendu, peux-tu répéter ?"
+
+INTERFACE_MODE_VOICE = "voice"
+INTERFACE_MODE_TEXT = "text"
+MODE_SWITCH_BUTTONS = {
+    INTERFACE_MODE_VOICE: ("Mode texte", ":material/keyboard:", INTERFACE_MODE_TEXT),
+    INTERFACE_MODE_TEXT: ("Mode vocal", ":material/mic:", INTERFACE_MODE_VOICE),
+}
 
 
 class UserInterface:
     def __init__(self):
-        st.set_page_config(page_title="ODIN")
-        st.title("ODIN")
+        st.set_page_config(page_title="ODIN", layout="centered")
+        self.apply_global_styles()
+        self.initialize_session_state()
         self.conversation_agent_object = self.get_persistent_conversation_agent()
+
+    @staticmethod
+    def apply_global_styles():
+        styles = STYLES_PATH.read_text(encoding="utf-8")
+        st.html(f"<style>{styles}</style>")
+
+    @staticmethod
+    def initialize_session_state():
+        st.session_state.setdefault("interface_mode", INTERFACE_MODE_VOICE)
+        st.session_state.setdefault("last_recording_id", None)
+        st.session_state.setdefault("voice_response", None)
 
     def get_persistent_conversation_agent(self):
 
@@ -35,47 +63,72 @@ class UserInterface:
             self.display_message(message)
 
     @staticmethod
-    @st.fragment
-    def display_audio_response_toggle():
-        st.checkbox("Réponse audio", key="is_audio_response_enabled")
+    def display_mode_switch_button():
+        label, icon, target_mode = MODE_SWITCH_BUTTONS[
+            st.session_state.interface_mode
+        ]
 
-    def play_audio_response(self, llm_response):
-        audio_response = self.conversation_agent_object.synthesize_speech(
-            llm_response
+        if st.button(label, icon=icon, key="switch_mode_button"):
+            st.session_state.interface_mode = target_mode
+            st.session_state.voice_response = None
+            st.rerun()
+
+    def answer_recording(self, recording):
+        user_text = self.conversation_agent_object.transcribe(
+            recording.audio_bytes, recording.audio_file_name
         )
-        st.audio(audio_response, format="audio/mp3", autoplay=True)
+        if not user_text.strip():
+            return VoiceResponse(
+                recording.recording_id, EMPTY_TRANSCRIPTION_MESSAGE, b""
+            )
 
-    def run(self):
-        with st.sidebar:
-            self.display_audio_response_toggle()
-        is_audio_response_enabled = st.session_state.is_audio_response_enabled
+        response_text = self.conversation_agent_object.ask_llm(
+            user_text, recording.image_bytes
+        )
+        response_audio = self.conversation_agent_object.synthesize_speech(
+            response_text
+        )
+
+        return VoiceResponse(recording.recording_id, response_text, response_audio)
+
+    def run_voice_mode(self):
+        recording = VoiceOrb.render(st.session_state.voice_response)
+
+        if recording and recording.recording_id != st.session_state.last_recording_id:
+            st.session_state.last_recording_id = recording.recording_id
+            st.session_state.voice_response = self.answer_recording(recording)
+            st.rerun()
+
+    def answer_text_interaction(self, user_interaction):
+        image = (
+            user_interaction.files[0].getvalue() if user_interaction.files else None
+        )
+
+        with st.chat_message("user"):
+            st.markdown(user_interaction.text)
+        with st.spinner("ODIN réfléchit…"):
+            self.conversation_agent_object.ask_llm(user_interaction.text, image)
+
+    def run_text_mode(self):
+        self.show_discussion_history()
 
         user_interaction = st.chat_input(
             "ODIN pour te servir, dis moi ce dont tu as besoin ?",
             accept_file=True,
-            accept_audio=True,
-            file_type=["jpg", "jpeg", "png"],
+            file_type=IMAGE_FILE_TYPES,
         )
 
         if user_interaction:
-            if user_interaction.audio:
-                text_interaction = self.conversation_agent_object.transcribe(
-                    user_interaction.audio.getvalue()
-                )
-            else:
-                text_interaction = user_interaction.text
+            self.answer_text_interaction(user_interaction)
+            st.rerun()
 
-            image = (
-                user_interaction.files[0].getvalue() if user_interaction.files else None
-            )
+    def run(self):
+        self.display_mode_switch_button()
 
-            llm_response = self.conversation_agent_object.ask_llm(
-                text_interaction, image
-            )
-            self.show_discussion_history()
-
-            if is_audio_response_enabled:
-                self.play_audio_response(llm_response)
+        if st.session_state.interface_mode == INTERFACE_MODE_VOICE:
+            self.run_voice_mode()
+        else:
+            self.run_text_mode()
 
 
 if __name__ == "__main__":
