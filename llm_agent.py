@@ -62,10 +62,10 @@ class ConversationAgent:
 
 
 
-    def transcribe(self, audio_interaction):
- 
+    def transcribe(self, audio_interaction, audio_file_name="audio.wav"):
+
         transcription = self.groq_client.audio.transcriptions.create(
-            file=("audio.wav", audio_interaction),
+            file=(audio_file_name, audio_interaction),
             model="whisper-large-v3-turbo",
             response_format="verbose_json",
             timestamp_granularities = ["word", "segment"], 
