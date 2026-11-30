@@ -1,8 +1,10 @@
-import base64
 from pathlib import Path
 
 import streamlit as st
 
+from chat_session import ChatSession, INTERFACE_MODE_TEXT, INTERFACE_MODE_VOICE
+from conversation_store import ConversationStore
+from history_page import HistoryPage
 from llm_agent import ConversationAgent
 from voice_orb import VoiceOrb, VoiceResponse
 
@@ -11,11 +13,9 @@ STYLES_PATH = Path(__file__).parent / "static" / "styles.css"
 IMAGE_FILE_TYPES = ["jpg", "jpeg", "png"]
 EMPTY_TRANSCRIPTION_MESSAGE = "Je n'ai rien entendu, peux-tu répéter ?"
 
-INTERFACE_MODE_VOICE = "voice"
-INTERFACE_MODE_TEXT = "text"
 MODE_SWITCH_BUTTONS = {
-    INTERFACE_MODE_VOICE: ("Mode texte", ":material/keyboard:", INTERFACE_MODE_TEXT),
-    INTERFACE_MODE_TEXT: ("Mode vocal", ":material/mic:", INTERFACE_MODE_VOICE),
+    INTERFACE_MODE_VOICE: ("Mode texte", ":material/keyboard:"),
+    INTERFACE_MODE_TEXT: ("Mode vocal", ":material/mic:"),
 }
 
 
@@ -23,8 +23,12 @@ class UserInterface:
     def __init__(self):
         st.set_page_config(page_title="ODIN", layout="centered")
         self.apply_global_styles()
-        self.initialize_session_state()
-        self.conversation_agent_object = self.get_persistent_conversation_agent()
+        self.chat_session = self.get_persistent_object("chat_session", ChatSession)
+        self.conversation_agent_object = self.get_persistent_object(
+            "conversation_agent_object", ConversationAgent
+        )
+        self.conversation_store = ConversationStore()
+        self.history_page = HistoryPage(self.conversation_store, self.chat_session)
 
     @staticmethod
     def apply_global_styles():
@@ -32,46 +36,61 @@ class UserInterface:
         st.html(f"<style>{styles}</style>")
 
     @staticmethod
-    def initialize_session_state():
-        st.session_state.setdefault("interface_mode", INTERFACE_MODE_VOICE)
-        st.session_state.setdefault("last_recording_id", None)
-        st.session_state.setdefault("voice_response", None)
+    def get_persistent_object(session_key, create_object):
+        if session_key not in st.session_state:
+            st.session_state[session_key] = create_object()
 
-    def get_persistent_conversation_agent(self):
-
-        if "conversation_agent_object" not in st.session_state:
-            st.session_state.conversation_agent_object = ConversationAgent()
-
-        return st.session_state.conversation_agent_object
-
-    @staticmethod
-    def display_image(base64_image):
-        image_bytes = base64.b64decode(base64_image.split(",", 1)[1])
-        st.image(image_bytes, width=150)
+        return st.session_state[session_key]
 
     @staticmethod
     def display_message(message):
-        with st.chat_message(message["role"]):
-            for content in message["content"]:
-                if content["type"] == "text":
-                    st.markdown(content["text"])
-                elif content["type"] == "image_url":
-                    UserInterface.display_image(content["image_url"]["url"])
+        with st.chat_message(message.role):
+            if message.text:
+                st.markdown(message.text)
+            if message.image_bytes:
+                st.image(message.image_bytes, width=150)
 
     def show_discussion_history(self):
-        for message in self.conversation_agent_object.get_conversation_history():
+        conversation_id = self.chat_session.active_conversation_id
+        if conversation_id is None:
+            return
+
+        for message in self.conversation_store.get_messages(conversation_id):
             self.display_message(message)
 
-    @staticmethod
-    def display_mode_switch_button():
-        label, icon, target_mode = MODE_SWITCH_BUTTONS[
-            st.session_state.interface_mode
-        ]
+    def display_top_bar(self):
+        with st.container(
+            horizontal=True, horizontal_alignment="distribute", key="top_bar"
+        ):
+            if st.button(
+                "Conversations", icon=":material/history:", key="history_button"
+            ):
+                self.chat_session.open_history()
+                st.rerun()
 
-        if st.button(label, icon=icon, key="switch_mode_button"):
-            st.session_state.interface_mode = target_mode
-            st.session_state.voice_response = None
-            st.rerun()
+            label, icon = MODE_SWITCH_BUTTONS[self.chat_session.interface_mode]
+            if st.button(label, icon=icon, key="switch_mode_button"):
+                self.chat_session.switch_interface_mode()
+                st.rerun()
+
+    def ask_assistant(self, user_text, image_bytes):
+        conversation_id = self.chat_session.active_conversation_id
+        if conversation_id is None:
+            conversation_id = self.conversation_store.create_conversation(user_text)
+            self.chat_session.active_conversation_id = conversation_id
+
+        self.conversation_store.add_message(
+            conversation_id, "user", user_text, image_bytes
+        )
+        context_messages = self.conversation_store.get_context_messages(
+            conversation_id
+        )
+        response_text = self.conversation_agent_object.ask_llm(context_messages)
+        self.conversation_store.add_message(
+            conversation_id, "assistant", response_text
+        )
+
+        return response_text
 
     def answer_recording(self, recording):
         user_text = self.conversation_agent_object.transcribe(
@@ -82,9 +101,7 @@ class UserInterface:
                 recording.recording_id, EMPTY_TRANSCRIPTION_MESSAGE, b""
             )
 
-        response_text = self.conversation_agent_object.ask_llm(
-            user_text, recording.image_bytes
-        )
+        response_text = self.ask_assistant(user_text, recording.image_bytes)
         response_audio = self.conversation_agent_object.synthesize_speech(
             response_text
         )
@@ -92,11 +109,14 @@ class UserInterface:
         return VoiceResponse(recording.recording_id, response_text, response_audio)
 
     def run_voice_mode(self):
-        recording = VoiceOrb.render(st.session_state.voice_response)
+        recording = VoiceOrb.render(self.chat_session.voice_response)
 
-        if recording and recording.recording_id != st.session_state.last_recording_id:
-            st.session_state.last_recording_id = recording.recording_id
-            st.session_state.voice_response = self.answer_recording(recording)
+        if (
+            recording
+            and recording.recording_id != self.chat_session.last_recording_id
+        ):
+            self.chat_session.last_recording_id = recording.recording_id
+            self.chat_session.voice_response = self.answer_recording(recording)
             st.rerun()
 
     def answer_text_interaction(self, user_interaction):
@@ -107,7 +127,7 @@ class UserInterface:
         with st.chat_message("user"):
             st.markdown(user_interaction.text)
         with st.spinner("ODIN réfléchit…"):
-            self.conversation_agent_object.ask_llm(user_interaction.text, image)
+            self.ask_assistant(user_interaction.text, image)
 
     def run_text_mode(self):
         self.show_discussion_history()
@@ -123,9 +143,13 @@ class UserInterface:
             st.rerun()
 
     def run(self):
-        self.display_mode_switch_button()
+        if self.chat_session.is_history_open:
+            self.history_page.render()
+            return
 
-        if st.session_state.interface_mode == INTERFACE_MODE_VOICE:
+        self.display_top_bar()
+
+        if self.chat_session.interface_mode == INTERFACE_MODE_VOICE:
             self.run_voice_mode()
         else:
             self.run_text_mode()

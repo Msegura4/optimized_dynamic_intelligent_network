@@ -22,7 +22,9 @@ footer {
     align-self: flex-end;
 }
 
-.st-key-switch_mode_button button {
+.st-key-switch_mode_button button,
+.st-key-history_button button,
+.st-key-history_back_button button {
     border: none;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.6);
@@ -31,7 +33,9 @@ footer {
     font-weight: 500;
 }
 
-.st-key-switch_mode_button button:hover {
+.st-key-switch_mode_button button:hover,
+.st-key-history_button button:hover,
+.st-key-history_back_button button:hover {
     background: rgba(255, 255, 255, 0.85);
     color: #2c3e57;
 }
@@ -64,4 +68,45 @@ footer {
 
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p {
     color: #ffffff;
+}
+
+[class*="st-key-conversation_row_"] {
+    padding: 4px 8px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+[class*="st-key-open_conversation_"] button {
+    justify-content: flex-start;
+    border: none;
+    background: transparent;
+    color: #2c3e57;
+    font-weight: 600;
+}
+
+[class*="st-key-rename_conversation_"] button,
+[class*="st-key-delete_conversation_"] button {
+    border: none;
+    background: transparent;
+    color: #2c3e57;
+}
+
+[class*="st-key-conversation_row_"] [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap;
+}
+
+[class*="st-key-conversation_row_"] [data-testid="stColumn"] {
+    min-width: 0;
+}
+
+[class*="st-key-conversation_row_"] [data-testid="stColumn"]:not(:first-child) {
+    flex: 0 0 40px;
+    width: 40px;
+}
+
+[class*="st-key-open_conversation_"] button > div,
+[class*="st-key-open_conversation_"] button p {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
 }

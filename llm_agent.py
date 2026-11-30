@@ -1,5 +1,4 @@
 from groq import Groq
-import base64
 from dotenv import load_dotenv
 import os
 import edge_tts
@@ -10,56 +9,16 @@ class ConversationAgent:
         load_dotenv()
         self.groq_client = Groq(api_key=os.environ["GROQ_KEY"])
         self.voice = "fr-FR-DeniseNeural"
-        self.conversation_history = [
-                {
-                    "role": "system",
-                    "content": self.read_file(file_path="./context.txt")
-                }
-            ]
+        self.system_message = {
+            "role": "system",
+            "content": self.read_file(file_path="./context.txt")
+        }
 
 
     @staticmethod
     def read_file(file_path):
         with open(file_path, "r") as file:
             return file.read()
-
-
-    @staticmethod
-    def encode_image(image):
-        return base64.b64encode(image).decode('utf-8')
-
-
-    def get_conversation_history(self):
-        return self.conversation_history[1: ]
-
-
-    @staticmethod
-    def build_content(text_interaction, image=None):
-        content = []
-        if text_interaction:
-            content.append({
-                            "type": "text",
-                            "text": text_interaction
-                        })
-        if image :
-            content.append({
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{ConversationAgent.encode_image(image)}",
-                            },
-                        })
-
-        return content
-
-
-    def update_conversation_history(self, role, text_interaction, image=None):
-        self.conversation_history.append(
-            {
-            "role": role,
-            "content": self.build_content(text_interaction, image),
-            }
-        )
-
 
 
     def transcribe(self, audio_interaction, audio_file_name="audio.wav"):
@@ -86,17 +45,10 @@ class ConversationAgent:
 
 
 
-    def ask_llm(self, text_interaction, image):
+    def ask_llm(self, context_messages):
 
-        self.update_conversation_history(role="user", text_interaction=text_interaction, image=image)
-
-        response = self.groq_client.chat.completions.create(
-            messages=self.conversation_history,
+        return self.groq_client.chat.completions.create(
+            messages=[self.system_message] + context_messages,
             model="qwen/qwen3.8-27b",
             include_reasoning=False,
         ).choices[0].message.content
-
-
-        self.update_conversation_history(role="assistant", text_interaction=response)
-
-        return response
