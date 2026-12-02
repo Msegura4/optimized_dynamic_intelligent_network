@@ -222,4 +222,5 @@ __marimo__/
 # ODIN
 vector_db/
 documents_brut/
+/config/
 .DS_Store

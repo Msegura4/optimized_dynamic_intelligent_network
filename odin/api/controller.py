@@ -26,7 +26,7 @@ class ApiController:
         async def ingest(file: UploadFile = File(...), kb_id: str = Form("general")):
             raw = await file.read()
             text = extract_text(file.filename, raw)
-            self.ingestion.ingest(text, kb_id)
+            self.ingestion.ingest(text, kb_id, file.filename)
             return {"status": "indexed", "kb_id": kb_id}
 
         @self.app.post("/upload")
@@ -34,7 +34,7 @@ class ApiController:
             self.factory.get_or_create_personal_kb(user_id)
             raw = await file.read()
             text = extract_text(file.filename, raw)
-            self.ingestion.ingest(text, f"perso_{user_id}")
+            self.ingestion.ingest(text, f"perso_{user_id}", file.filename)
             return {"status": "indexed", "kb_id": f"perso_{user_id}"}
 
         @self.app.post("/ask")

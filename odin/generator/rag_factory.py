@@ -14,6 +14,7 @@ from odin.interrogation.atomic_question_agent import AtomicQuestionAgent
 from odin.interrogation.retriever import VectorRetriever, HybridRetriever
 from odin.interrogation.reranking_agent import RerankingAgent
 from odin.interrogation.orchestrator import QueryOrchestrator
+from odin.config.config_repository import ConfigRepository, LocalConfigRepository, GitConfigRepository
 
 
 class RagFactory:
@@ -45,12 +46,15 @@ class RagFactory:
         self._graph_strategies["general"] = NoGraphStrategy()
 
         chunker = OverlapChunker()
+        config_repo = self._build_config_repo(profile)
+
 
         ingestion_orchestrator = IngestionOrchestrator(
             chunker=chunker,
             embedding_model=embedding_model,
             graph_strategies=self._graph_strategies,
             knowledge_bases=self._knowledge_bases,
+            config_repo=config_repo,
         )
 
         atomic_question_agent = AtomicQuestionAgent(llm=llm, prompt_path="prompts/atomic_question_agent.txt")
@@ -70,6 +74,23 @@ class RagFactory:
         )
 
         return ingestion_orchestrator, query_orchestrator
+
+    def _build_config_repo(self, profile: RagProfile) -> ConfigRepository:
+        github_token = os.environ.get("GITHUB_TOKEN")
+        github_owner = os.environ.get("GITHUB_OWNER")
+        if github_token and github_owner:
+            return GitConfigRepository(
+                rag_id=profile.organisation,
+                odin_version=profile.odin_version,
+                chunking=profile.chunking,
+                github_token=github_token,
+                github_owner=github_owner,
+            )
+        return LocalConfigRepository(
+            rag_id=profile.organisation,
+            odin_version=profile.odin_version,
+            chunking=profile.chunking,
+        )
 
     def get_or_create_personal_kb(self, user_id: str) -> PersonalKnowledgeBase:
         kb_id = f"perso_{user_id}"
