@@ -10,15 +10,17 @@ class LLMClient(ABC):
 
 
 class GroqClient(LLMClient):
-    def __init__(self, api_key: str, model: str):
+    def __init__(self, api_key: str, model: str, max_tokens: int = 1024):
         self.client = Groq(api_key=api_key)
         self.model = model
+        self.max_tokens = max_tokens
 
     def complete(self, messages: list[dict], response_format: dict = None) -> str:
         kwargs = {
             "messages": messages,
             "model": self.model,
             "temperature": 0,
+            "max_tokens": self.max_tokens,
         }
         if response_format:
             kwargs["response_format"] = response_format

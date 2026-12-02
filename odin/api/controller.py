@@ -1,7 +1,16 @@
+import io
 from fastapi import FastAPI, UploadFile, File, Form
+from pypdf import PdfReader
 from odin.generator.rag_factory import RagFactory
 from odin.ingestion.orchestrator import IngestionOrchestrator
 from odin.interrogation.orchestrator import QueryOrchestrator
+
+
+def extract_text(filename: str, raw_bytes: bytes) -> str:
+    if filename.lower().endswith(".pdf"):
+        reader = PdfReader(io.BytesIO(raw_bytes))
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    return raw_bytes.decode("utf-8")
 
 
 class ApiController:
@@ -15,15 +24,17 @@ class ApiController:
     def _register_routes(self):
         @self.app.post("/ingest")
         async def ingest(file: UploadFile = File(...), kb_id: str = Form("general")):
-            content = await file.read()
-            self.ingestion.ingest(content.decode("utf-8"), kb_id)
+            raw = await file.read()
+            text = extract_text(file.filename, raw)
+            self.ingestion.ingest(text, kb_id)
             return {"status": "indexed", "kb_id": kb_id}
 
         @self.app.post("/upload")
         async def upload(file: UploadFile = File(...), user_id: str = Form(...)):
             self.factory.get_or_create_personal_kb(user_id)
-            content = await file.read()
-            self.ingestion.ingest(content.decode("utf-8"), f"perso_{user_id}")
+            raw = await file.read()
+            text = extract_text(file.filename, raw)
+            self.ingestion.ingest(text, f"perso_{user_id}")
             return {"status": "indexed", "kb_id": f"perso_{user_id}"}
 
         @self.app.post("/ask")

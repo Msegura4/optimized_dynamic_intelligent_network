@@ -4,7 +4,7 @@ schema_version: "1"
 system_prompt: prompts/cefedem_system.txt
 chunking: overlap
 graph_depth: 2
-llm_model: llama-3.3-70b-versatile
+llm_model: openai/gpt-oss-120b
 
 knowledge_bases:
   general:

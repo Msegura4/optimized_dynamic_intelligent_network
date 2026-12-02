@@ -3,5 +3,7 @@ python-dotenv
 pyyaml
 fastapi
 uvicorn
+python-multipart
 chromadb
 sentence-transformers
+pypdf
