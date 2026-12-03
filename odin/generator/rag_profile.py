@@ -14,6 +14,7 @@ class RagProfile:
     organisation: str
     system_prompt: str
     llm_model: str = "llama-3.3-70b-versatile"
+    embedding_model: str = "distiluse-base-multilingual-cased-v2"
     chunking: Literal["overlap", "paragraph"] = "overlap"
     graph_depth: int = 2
     odin_version: str = "1.0.0"

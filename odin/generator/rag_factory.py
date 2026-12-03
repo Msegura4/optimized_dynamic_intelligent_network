@@ -7,7 +7,7 @@ from odin.knowledge_base.general_kb import GeneralKnowledgeBase
 from odin.knowledge_base.personal_kb import PersonalKnowledgeBase
 from odin.knowledge_base.knowledge_base import KnowledgeBase
 from odin.ingestion.chunker import OverlapChunker
-from odin.ingestion.embedding import DistiluseEmbedding
+from odin.ingestion.embedding import SentenceTransformerEmbedding
 from odin.ingestion.graph_strategy import NoGraphStrategy, GraphIndexingStrategy
 from odin.ingestion.orchestrator import IngestionOrchestrator
 from odin.interrogation.atomic_question_agent import AtomicQuestionAgent
@@ -34,7 +34,7 @@ class RagFactory:
         self.validate(profile)
 
         llm = GroqClient(api_key=os.environ["GROQ_KEY"], model=profile.llm_model)
-        embedding_model = DistiluseEmbedding()
+        embedding_model = SentenceTransformerEmbedding(profile.embedding_model)
 
         self._vector_db = ChromaVectorDB(path="vector_db")
 
