@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap");
+
+.stApp {
+    background: #d6dae2 url("/app/static/marble.jpg") center / cover fixed no-repeat;
+    font-family: "Manrope", system-ui, sans-serif;
+    color: #2c3e57;
+}
+
+header[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+footer {
+    display: none;
+}
+
+.block-container {
+    max-width: 430px;
+    padding: 1rem 1rem 6rem;
+}
+
+.st-key-switch_mode_button {
+    align-self: flex-end;
+}
+
+.st-key-switch_mode_button button {
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    color: #2c3e57;
+    font-family: "Manrope", system-ui, sans-serif;
+    font-weight: 500;
+}
+
+.st-key-switch_mode_button button:hover {
+    background: rgba(255, 255, 255, 0.85);
+    color: #2c3e57;
+}
+
+[data-testid="stBottom"] > div,
+[data-testid="stBottomBlockContainer"] {
+    background: transparent;
+}
+
+[data-testid="stChatInput"] > div {
+    border: none;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+[data-testid="stChatInputTextArea"] {
+    color: #1f2a3a;
+}
+
+[data-testid="stChatMessage"] {
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 14px;
+    color: #1f2a3a;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    background: #2c3e57;
+    color: #ffffff;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p {
+    color: #ffffff;
+}

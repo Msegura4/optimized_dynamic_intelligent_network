@@ -1,1 +1,89 @@
-# dia3-demo_agents
+# ODIN
+
+**ODIN** (Optimized Dynamic Intelligent Network) est un assistant IA personnel inspiré de JARVIS. À terme, il doit comprendre les demandes en langage naturel, raisonner, coordonner plusieurs modèles d'IA et exécuter des tâches de manière autonome.
+
+Aujourd'hui, ODIN est un assistant conversationnel multimodal : on peut lui parler, lui écrire ou lui envoyer une image depuis une interface web. Par défaut, on lui parle en touchant une orbe animée et il répond à voix haute ; un mode texte permet aussi de discuter par écrit.
+
+> **Projet en cours de développement** : le fonctionnement d'ODIN évoluera au fil des fonctionnalités. Ce README décrit l'état actuel du projet et sera mis à jour à chaque nouvelle fonctionnalité.
+
+## Fonctionnalités
+
+- **Mode vocal (par défaut)** : l'écran est organisé autour d'une orbe animée sur un fond holographique. L'utilisateur touche l'orbe pour enregistrer sa question, la touche à nouveau pour l'envoyer, puis ODIN répond à voix haute. L'orbe change d'état (accueil, écoute, traitement, réponse) et réagit au volume du micro, puis à la voix d'ODIN. Toucher l'orbe pendant la réponse l'interrompt.
+- **Texte de la réponse** : en mode vocal, le texte de la réponse est masqué par défaut. Un bouton « Afficher le texte » (puis « Masquer le texte ») permet de le lire.
+- **Mode texte** : un bouton en haut de l'écran bascule vers un chat complet où les questions et les réponses sont uniquement écrites, sans voix. Un bouton « Mode vocal » permet de revenir à l'orbe. Les deux modes partagent la même conversation.
+- **Analyse d'images** : l'utilisateur peut joindre une image (JPG, JPEG ou PNG) avec le trombone, en mode vocal comme en mode texte. En mode vocal, l'image est envoyée avec la prochaine question posée à l'oral, et le modèle s'appuie dessus pour répondre.
+- **Historique de conversation** : les échanges (texte et images) sont conservés pendant la session et renvoyés au modèle à chaque requête, ce qui lui permet de suivre le fil de la discussion.
+- **Personnalité configurable** : le comportement et le ton de l'assistant sont définis dans `context.txt`, utilisé comme prompt système.
+
+## Technologies
+
+- **Python 3.11**
+- **Streamlit** pour l'interface utilisateur, avec un composant personnalisé (HTML, CSS et JavaScript sans dépendance) pour l'orbe, l'enregistrement du micro et la lecture de la réponse
+- **Groq** pour l'accès aux modèles :
+  - `qwen/qwen3.8-27b` pour la génération des réponses et l'analyse d'images
+  - `whisper-large-v3-turbo` pour la transcription audio
+- **edge-tts** pour la synthèse vocale (voix `fr-FR-DeniseNeural`)
+- **python-dotenv** pour le chargement de la clé API
+
+## Structure du projet
+
+```
+.
+├── llm_agent.py        # ConversationAgent : appels au modèle, transcription et synthèse vocale, historique
+├── user_interface.py   # UserInterface : interface Streamlit (mode vocal, mode texte, styles)
+├── voice_orb.py        # VoiceOrb : composant Streamlit de l'orbe, enregistrements et réponses vocales
+├── frontend/
+│   └── voice_orb/      # Page du composant : orbe animée, micro, lecture de la réponse, bouton de texte
+├── static/
+│   ├── styles.css      # Styles globaux (fond holographique, mise en page, bulles de chat)
+│   └── marble.jpg      # Image du fond
+├── .streamlit/
+│   └── config.toml     # Thème clair et service des fichiers statiques
+├── context.txt         # Prompt système définissant la personnalité de l'assistant
+├── requirements.txt    # Dépendances Python
+└── README.md
+```
+
+## Installation
+
+1. Cloner le dépôt puis créer et activer un environnement virtuel :
+
+   ```bash
+   python3.11 -m venv env
+   source env/bin/activate
+   ```
+
+2. Installer les dépendances :
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Créer un fichier `.env` à la racine du projet avec sa clé API Groq :
+
+   ```
+   GROQ_KEY=ta_cle_groq
+   ```
+
+## Lancement
+
+```bash
+streamlit run user_interface.py
+```
+
+L'interface s'ouvre dans le navigateur, en mode vocal. Au premier enregistrement, le navigateur demande l'autorisation d'utiliser le micro. Il suffit ensuite de toucher l'orbe, de poser sa question, puis de toucher l'orbe à nouveau pour l'envoyer. Le bouton en haut de l'écran bascule entre le mode vocal et le mode texte.
+
+## Limites actuelles
+
+- L'historique n'est conservé que pendant la session Streamlit : il est perdu au rechargement de la page. Il n'existe pas encore de page pour consulter les anciens échanges.
+- ODIN ne peut que converser : il n'exécute pas encore d'actions.
+- La réponse vocale nécessite une connexion internet (service de synthèse vocale de Microsoft Edge) et n'est jouée qu'une seule fois : elle n'est pas conservée dans l'historique.
+- L'enregistrement vocal utilise le micro du navigateur : il fonctionne sur `localhost` ou en HTTPS.
+
+## Évolutions prévues
+
+Le fonctionnement décrit ci-dessus changera au fil du développement. Les principales évolutions envisagées sont :
+
+- **Une page d'historique** : consulter les échanges passés, groupés par date.
+- **La gestion de la mémoire** : conserver des informations au-delà d'une session.
+- **L'exécution de tâches** : permettre à ODIN d'agir, et non plus seulement de converser.
