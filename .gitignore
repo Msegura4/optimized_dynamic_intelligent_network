@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ODIN
+vector_db/
+documents_brut/
+/config/
+.DS_Store

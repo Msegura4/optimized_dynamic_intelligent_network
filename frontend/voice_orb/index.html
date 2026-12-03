@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="voice_orb.css">
+</head>
+<body>
+  <main class="screen">
+    <div class="orb-area">
+      <button id="orb-button" class="orb-button" type="button" aria-label="Parler à ODIN">
+        <canvas id="orb-canvas"></canvas>
+      </button>
+      <p id="status-label" class="status-label" aria-live="polite"></p>
+    </div>
+
+    <section id="response-card" class="response-card" hidden>
+      <p id="response-text" class="response-text"></p>
+    </section>
+
+    <footer class="footer">
+      <button id="attach-button" class="round-button" type="button" aria-label="Joindre une image">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 13.5 15 6.5a3.5 3.5 0 1 1 5 5l-9 9a5 5 0 1 1-7-7l8-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <span id="attachment-chip" class="attachment-chip" hidden>
+        <img id="attachment-preview" class="attachment-preview" alt="Image jointe">
+        <button id="attachment-remove-button" class="attachment-remove-button" type="button" aria-label="Retirer l'image">&times;</button>
+      </span>
+      <button id="toggle-text-button" class="pill-button" type="button" hidden>Afficher le texte</button>
+      <input id="attachment-input" type="file" accept="image/png,image/jpeg" hidden>
+    </footer>
+  </main>
+  <script src="voice_orb.js"></script>
+</body>
+</html>

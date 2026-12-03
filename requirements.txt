@@ -1,4 +1,10 @@
 groq
 python-dotenv
-streamlit
-pybase64
+pyyaml
+fastapi
+uvicorn
+python-multipart
+chromadb
+sentence-transformers
+pypdf
+PyGithub
