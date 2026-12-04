@@ -224,3 +224,4 @@ vector_db/
 documents_brut/
 /config/
 .DS_Store
+Claude outputs/

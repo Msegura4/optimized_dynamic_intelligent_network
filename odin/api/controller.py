@@ -1,5 +1,7 @@
 import io
 from fastapi import FastAPI, UploadFile, File, Form
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pypdf import PdfReader
 from odin.generator.rag_factory import RagFactory
 from odin.ingestion.orchestrator import IngestionOrchestrator
@@ -41,3 +43,10 @@ class ApiController:
         async def ask(question: str = Form(...), user_id: str = Form("default")):
             response = self.query.ask(question, user_id)
             return {"response": response}
+
+        @self.app.get("/")
+        async def serve_index():
+            return FileResponse("frontend/index.html")
+
+        self.app.mount("/css", StaticFiles(directory="frontend/css"), name="css")
+        self.app.mount("/js",  StaticFiles(directory="frontend/js"),  name="js")
