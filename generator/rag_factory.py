@@ -1,20 +1,20 @@
 import os
-from odin.generator.rag_profile import RagProfile
-from odin.generator.llm_client import GroqClient
-from odin.knowledge_base.kb_config import KbConfig
-from odin.knowledge_base.vector_db import ChromaVectorDB
-from odin.knowledge_base.general_kb import GeneralKnowledgeBase
-from odin.knowledge_base.personal_kb import PersonalKnowledgeBase
-from odin.knowledge_base.knowledge_base import KnowledgeBase
-from odin.ingestion.chunker import OverlapChunker
-from odin.ingestion.embedding import SentenceTransformerEmbedding
-from odin.ingestion.graph_strategy import NoGraphStrategy, GraphIndexingStrategy
-from odin.ingestion.orchestrator import IngestionOrchestrator
-from odin.interrogation.atomic_question_agent import AtomicQuestionAgent
-from odin.interrogation.retriever import VectorRetriever, HybridRetriever
-from odin.interrogation.reranking_agent import RerankingAgent
-from odin.interrogation.orchestrator import QueryOrchestrator
-from odin.config.config_repository import ConfigRepository, LocalConfigRepository, GitConfigRepository
+from generator.rag_profile import RagProfile
+from generator.llm_client import GroqClient
+from knowledge_base.kb_config import KbConfig
+from knowledge_base.vector_db import ChromaVectorDB
+from knowledge_base.general_kb import GeneralKnowledgeBase
+from knowledge_base.personal_kb import PersonalKnowledgeBase
+from knowledge_base.knowledge_base import KnowledgeBase
+from ingestion.chunker import OverlapChunker
+from ingestion.embedding import SentenceTransformerEmbedding
+from ingestion.graph_strategy import NoGraphStrategy, GraphIndexingStrategy
+from ingestion.orchestrator import IngestionOrchestrator
+from interrogation.atomic_question_agent import AtomicQuestionAgent
+from interrogation.retriever import VectorRetriever, HybridRetriever
+from interrogation.reranking_agent import RerankingAgent
+from interrogation.orchestrator import QueryOrchestrator
+from generator.config.config_repository import ConfigRepository, LocalConfigRepository, GitConfigRepository
 
 
 class RagFactory:
@@ -36,7 +36,7 @@ class RagFactory:
         llm = GroqClient(api_key=os.environ["GROQ_KEY"], model=profile.llm_model)
         embedding_model = SentenceTransformerEmbedding(profile.embedding_model)
 
-        self._vector_db = ChromaVectorDB(path="vector_db")
+        self._vector_db = ChromaVectorDB(path="knowledge_base/vector_db")
 
         general_config = KbConfig(graph=profile.get_kb_config("general").graph)
         self._personal_config = KbConfig(graph=profile.get_kb_config("personal").graph)
@@ -57,13 +57,13 @@ class RagFactory:
             config_repo=config_repo,
         )
 
-        atomic_question_agent = AtomicQuestionAgent(llm=llm, prompt_path="prompts/atomic_question_agent.txt")
+        atomic_question_agent = AtomicQuestionAgent(llm=llm, prompt_path="generator/prompts/atomic_question_agent.txt")
         vector_retriever = VectorRetriever(embedding_model=embedding_model)
         hybrid_retriever = HybridRetriever(
             vector_retriever=vector_retriever,
             knowledge_bases=self._knowledge_bases,
         )
-        reranking_agent = RerankingAgent(llm=llm, prompt_path="prompts/reranking_agent.txt")
+        reranking_agent = RerankingAgent(llm=llm, prompt_path="generator/prompts/reranking_agent.txt")
 
         query_orchestrator = QueryOrchestrator(
             llm=llm,

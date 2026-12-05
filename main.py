@@ -1,14 +1,14 @@
 import uvicorn
 from dotenv import load_dotenv
-from odin.generator.rag_factory import RagFactory
-from odin.api.controller import ApiController
+from generator.rag_factory import RagFactory
+from api.controller import ApiController
 
 load_dotenv()
 
 
 def main():
     factory = RagFactory()
-    ingestion, query = factory.build("profiles/cefedem.yaml")
+    ingestion, query = factory.build("generator/profiles/cefedem.yaml")
     controller = ApiController(factory=factory, ingestion=ingestion, query=query)
     uvicorn.run(controller.app, host="0.0.0.0", port=8000)
 

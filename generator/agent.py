@@ -1,5 +1,5 @@
 from abc import ABC
-from odin.generator.llm_client import LLMClient
+from generator.llm_client import LLMClient
 
 
 class Agent(ABC):

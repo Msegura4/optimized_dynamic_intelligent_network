@@ -18,8 +18,8 @@ class ConfigRepository(ABC):
 class LocalConfigRepository(ConfigRepository):
     def __init__(self, rag_id: str, odin_version: str, chunking: str):
         self.rag_id = rag_id
-        self.config_path = os.path.join("config", f"{rag_id}.json")
-        os.makedirs("config", exist_ok=True)
+        self.config_path = os.path.join("generator/config/tracker_rags_state", f"{rag_id}.json")
+        os.makedirs("generator/config/tracker_rags_state", exist_ok=True)
 
         if not os.path.exists(self.config_path):
             self._write({

@@ -1,4 +1,4 @@
-# Byte-compiled / optimized / DLL files
+ # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
 *$py.class
@@ -217,11 +217,13 @@ marimo/_lsp/
 __marimo__/
 
 # Streamlit
-.streamlit/secrets.toml
+.streamlit/
 
 # ODIN
-vector_db/
+knowledge_base/vector_db/
 documents_brut/
 /config/
+generator/config/tracker_rags_state/
 .DS_Store
 Claude outputs/
+.claude/

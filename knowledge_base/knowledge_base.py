@@ -1,6 +1,6 @@
 from abc import ABC
-from odin.knowledge_base.kb_config import KbConfig
-from odin.knowledge_base.vector_db import VectorDB
+from knowledge_base.kb_config import KbConfig
+from knowledge_base.vector_db import VectorDB
 
 
 class KnowledgeBase(ABC):

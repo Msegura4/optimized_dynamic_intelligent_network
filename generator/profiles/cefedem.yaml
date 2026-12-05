@@ -1,7 +1,7 @@
 organisation: cefedem-aura
 odin_version: "1.0.0"
 schema_version: "1"
-system_prompt: prompts/cefedem_system.txt
+system_prompt: generator/prompts/cefedem_system.txt
 chunking: overlap
 graph_depth: 2
 llm_model: openai/gpt-oss-120b

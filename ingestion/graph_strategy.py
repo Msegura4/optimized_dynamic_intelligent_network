@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from odin.knowledge_base.knowledge_base import KnowledgeBase
+from knowledge_base.knowledge_base import KnowledgeBase
 
 
 class GraphIndexingStrategy(ABC):

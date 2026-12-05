@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from odin.knowledge_base.knowledge_base import KnowledgeBase
-from odin.ingestion.embedding import EmbeddingModel
+from knowledge_base.knowledge_base import KnowledgeBase
+from ingestion.embedding import EmbeddingModel
 
 
 class Retriever(ABC):

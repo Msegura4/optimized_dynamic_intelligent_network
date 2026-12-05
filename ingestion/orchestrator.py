@@ -1,8 +1,8 @@
-from odin.ingestion.chunker import DocumentChunker
-from odin.ingestion.embedding import EmbeddingModel
-from odin.ingestion.graph_strategy import GraphIndexingStrategy
-from odin.knowledge_base.knowledge_base import KnowledgeBase
-from odin.config.config_repository import ConfigRepository
+from ingestion.chunker import DocumentChunker
+from ingestion.embedding import EmbeddingModel
+from ingestion.graph_strategy import GraphIndexingStrategy
+from knowledge_base.knowledge_base import KnowledgeBase
+from generator.config.config_repository import ConfigRepository
 
 
 class IngestionOrchestrator:

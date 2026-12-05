@@ -1,6 +1,6 @@
 import json
-from odin.generator.agent import Agent
-from odin.generator.llm_client import LLMClient
+from generator.agent import Agent
+from generator.llm_client import LLMClient
 
 
 class RerankingAgent(Agent):

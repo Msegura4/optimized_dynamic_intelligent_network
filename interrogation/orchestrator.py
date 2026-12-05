@@ -1,8 +1,8 @@
-from odin.generator.agent import Agent
-from odin.generator.llm_client import LLMClient
-from odin.interrogation.atomic_question_agent import AtomicQuestionAgent
-from odin.interrogation.retriever import HybridRetriever
-from odin.interrogation.reranking_agent import RerankingAgent
+from generator.agent import Agent
+from generator.llm_client import LLMClient
+from interrogation.atomic_question_agent import AtomicQuestionAgent
+from interrogation.retriever import HybridRetriever
+from interrogation.reranking_agent import RerankingAgent
 
 
 class QueryOrchestrator:

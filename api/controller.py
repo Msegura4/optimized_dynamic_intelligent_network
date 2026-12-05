@@ -3,9 +3,9 @@ from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pypdf import PdfReader
-from odin.generator.rag_factory import RagFactory
-from odin.ingestion.orchestrator import IngestionOrchestrator
-from odin.interrogation.orchestrator import QueryOrchestrator
+from generator.rag_factory import RagFactory
+from ingestion.orchestrator import IngestionOrchestrator
+from interrogation.orchestrator import QueryOrchestrator
 
 
 def extract_text(filename: str, raw_bytes: bytes) -> str:

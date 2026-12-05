@@ -1,6 +1,6 @@
-from odin.knowledge_base.knowledge_base import KnowledgeBase
-from odin.knowledge_base.kb_config import KbConfig
-from odin.knowledge_base.vector_db import VectorDB
+from knowledge_base.knowledge_base import KnowledgeBase
+from knowledge_base.kb_config import KbConfig
+from knowledge_base.vector_db import VectorDB
 
 
 class GeneralKnowledgeBase(KnowledgeBase):
